@@ -186,6 +186,50 @@ POS_casier/
 - Virtual printer menggunakan browser API (`window.print()`) dengan format thermal
 - Default port: `3000`, bisa diubah di `.env`
 
+## Deploy ke Fly.io
+
+### Prerequisites
+
+- Install [Fly CLI](https://fly.io/docs/hands-on/install-flyctl/)
+
+### Setup
+
+```bash
+# Login / daftar akun Fly.io
+fly auth login
+
+# Jalankan setup (pertama kali saja)
+fly launch
+
+# Set environment variables
+fly secrets set XENDIT_API_KEY=xnd_development_xxxxxx
+fly secrets set XENDIT_BASE_URL=https://api.xendit.co
+fly secrets set BASE_URL=https://pos-kasir.fly.dev
+```
+
+### Deploy
+
+```bash
+fly deploy
+```
+
+### Useful Commands
+
+```bash
+fly status          # Cek status app
+fly logs            # Lihat logs
+fly restart         # Restart app
+fly secrets list    # Lihat secrets
+fly dashboard       # Buka dashboard Fly.io
+```
+
+### Catatan Deploy
+
+- **Free tier**: 3 shared-cpu VMs (256MB RAM), auto-shutdown saat idle
+- **Region**: Singapore (sin) - terdekat dari Indonesia
+- **Data**: Masih in-memory, hilang saat restart
+- **Base URL**: Setelah deploy, update `BASE_URL` di Fly secrets dengan URL app kamu
+
 ## License
 
 MIT

@@ -1,0 +1,8 @@
+node_modules
+.git
+.env
+secret_api_key.csv
+settings.json
+uploads
+README.md
+AGENTS.md
