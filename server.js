@@ -598,9 +598,9 @@ app.use((req, res) => {
   res.status(404).send('Halaman tidak ditemukan');
 });
 
-const server = app.listen(PORT, () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   const maskedKey = XENDIT_API_KEY.slice(0, 10) + '...' + XENDIT_API_KEY.slice(-4);
-  console.log(`Server running at http://localhost:${PORT}`);
+  console.log(`Server running at http://0.0.0.0:${PORT}`);
   console.log(`Xendit API Key: ${maskedKey}`);
   console.log(`Xendit Base URL: ${XENDIT_BASE_URL}`);
   console.log(`Debug ping: http://localhost:${PORT}/api/debug/ping`);
