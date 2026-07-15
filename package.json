@@ -1,0 +1,16 @@
+{
+  "name": "tespayment-xendit",
+  "version": "1.0.0",
+  "description": "Test payment gateway integration with Xendit",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch-path=server.js --watch-path=views server.js"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "multer": "^2.2.0",
+    "uuid": "^14.0.1"
+  }
+}

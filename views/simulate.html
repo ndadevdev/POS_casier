@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi - WarungKita</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:#f4f5f7;color:#1d1d1f;min-height:100vh}
+    nav{background:#fff;border-bottom:1px solid #e5e5e5;position:sticky;top:0;z-index:100}
+    .nav-inner{max-width:1440px;margin:0 auto;padding:0 2rem;height:56px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:0.6rem;text-decoration:none;color:#1d1d1f;font-weight:700;font-size:1.05rem}
+    .brand-mark{width:32px;height:32px;background:#1d1d1f;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.8rem;font-weight:700}
+    .nav-right{display:flex;align-items:center;gap:1rem}
+    .sandbox-tag{display:flex;align-items:center;gap:0.35rem;padding:0.3rem 0.7rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:20px;font-size:0.72rem;font-weight:500;color:#16a34a}
+    .sandbox-dot{width:6px;height:6px;border-radius:50%;background:#22c55e}
+    .nav-tabs{display:flex;gap:2px;background:#f0f0f0;border-radius:8px;padding:3px}
+    .nav-tab{padding:0.35rem 0.9rem;border-radius:6px;font-size:0.8rem;font-weight:600;text-decoration:none;color:#6b7280}
+    .nav-tab.active{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+    .btn-back{padding:0.4rem 0.8rem;border-radius:6px;font-size:0.8rem;font-weight:500;text-decoration:none;color:#6b7280;border:1px solid #e5e7eb;background:#fff}
+    .btn-back:hover{border-color:#1d1d1f;color:#1d1d1f}
+    .center{max-width:500px;margin:2.5rem auto;padding:0 1.5rem}
+    .sim{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden}
+    .sim-head{padding:1.2rem 1.5rem;border-bottom:1px solid #f0f0f0}
+    .sim-head h2{font-size:1.05rem;font-weight:700;margin-bottom:0.15rem}
+    .sim-head p{font-size:0.8rem;color:#9ca3af}
+    .sim-body{padding:1.5rem}
+    .steps{display:flex;gap:4px;margin-bottom:1.3rem}
+    .step-dot{flex:1;height:3px;border-radius:2px;background:#e5e7eb;transition:all 0.3s}
+    .step-dot.done{background:#16a34a}
+    .step-dot.active{background:#1d1d1f}
+    .step{display:none}.step.active{display:block;animation:fadeIn 0.25s}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .info-box{background:#f9f9f9;border:1px solid #e5e7eb;border-radius:8px;padding:0.9rem;margin-bottom:1rem}
+    .info-box-title{font-size:0.7rem;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.5rem}
+    .info-row{display:flex;justify-content:space-between;font-size:0.82rem;padding:0.2rem 0}
+    .info-label{color:#9ca3af}.info-val{font-weight:600}
+    .info-val.big{font-size:1.05rem;color:#1d1d1f}
+    .form-label{display:block;font-size:0.75rem;font-weight:600;color:#6b7280;margin-bottom:0.3rem}
+    .form-input{width:100%;padding:0.6rem 0.8rem;background:#f9f9f9;border:1px solid #e5e7eb;border-radius:8px;font-size:0.9rem;font-family:inherit;color:#1d1d1f;outline:none;margin-bottom:0.3rem}
+    .form-input:focus{border-color:#1d1d1f;background:#fff}
+    .form-hint{font-size:0.7rem;color:#9ca3af;margin-bottom:0.7rem}
+    .btn-green{display:block;width:100%;padding:0.75rem;background:#1d1d1f;color:#fff;border:none;border-radius:10px;font-size:0.88rem;font-weight:600;cursor:pointer;font-family:inherit}
+    .btn-green:hover{background:#333}
+    .btn-green:disabled{opacity:0.35;cursor:not-allowed}
+    .error-box{display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:0.5rem 0.7rem;border-radius:8px;font-size:0.78rem;text-align:center;margin-bottom:0.8rem}
+    .loading{display:none;text-align:center;padding:1.5rem}
+    .spinner{width:32px;height:32px;border:3px solid #e5e7eb;border-top-color:#1d1d1f;border-radius:50%;animation:spin 0.6s linear infinite;margin:0 auto 0.5rem}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .load-text{color:#9ca3af;font-size:0.85rem}
+    .result{display:none;margin-top:0.8rem}
+    .result.show{display:block;animation:fadeIn 0.3s}
+    .result-ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:1.8rem;text-align:center}
+    .result-ok .icon{font-size:2.8rem;margin-bottom:0.3rem}
+    .result-ok h3{color:#16a34a;font-size:1.05rem;font-weight:700;margin-bottom:0.2rem}
+    .result-ok p{color:#6b7280;font-size:0.82rem}
+    .result-ok .detail{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:0.7rem;margin-top:0.8rem;font-size:0.82rem}
+    .result-ok .detail-row{display:flex;justify-content:space-between;padding:0.2rem 0}
+    .result-ok .detail-row span:last-child{font-weight:600}
+    .result-fail{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:1.5rem;text-align:center}
+    .result-fail h3{color:#dc2626;font-size:1rem;margin-bottom:0.2rem}
+    .result-fail p{color:#6b7280;font-size:0.82rem}
+    .foot{text-align:center;padding:2rem;color:#bbb;font-size:0.72rem}
+  </style>
+</head>
+<body>
+  <nav><div class="nav-inner">
+    <a href="/" class="brand"><span class="brand-mark">W</span> WarungKita</a>
+    <div class="nav-right">
+      <div class="nav-tabs"><a href="/" class="nav-tab">POS</a><a href="/dashboard" class="nav-tab">Dashboard</a></div>
+      <div class="sandbox-tag"><span class="sandbox-dot"></span> Sandbox</div>
+      <a id="back-link" href="/" class="btn-back">&larr; Kembali</a>
+    </div>
+  </div></nav>
+
+  <div class="center">
+    <div class="sim">
+      <div class="sim-head"><h2>Simulasi Pembayaran</h2><p id="sim-subtitle">Konfirmasi pembayaran sandbox</p></div>
+      <div class="sim-body">
+        <div class="steps"><div class="step-dot active" id="dot1"></div><div class="step-dot" id="dot2"></div><div class="step-dot" id="dot3"></div></div>
+        <div class="step active" id="step1">
+          <div class="info-box">
+            <div class="info-box-title">Detail Pesanan</div>
+            <div class="info-row"><span class="info-label">Invoice</span><span class="info-val" id="info-invoice">-</span></div>
+            <div class="info-row"><span class="info-label">Pembeli</span><span class="info-val" id="info-customer">-</span></div>
+            <div class="info-row"><span class="info-label">Metode</span><span class="info-val" id="info-method">-</span></div>
+            <div class="info-row"><span class="info-label">Total</span><span class="info-val big" id="info-amount">Rp 0</span></div>
+          </div>
+          <button class="btn-green" onclick="goStep2()">Lanjut</button>
+        </div>
+        <div class="step" id="step2"></div>
+        <div class="step" id="step3"><div class="loading" style="display:block"><div class="spinner"></div><div class="load-text" id="loading-text">Memproses...</div></div></div>
+        <div class="result" id="result-box"></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Integrasi <a href="https://xendit.co" target="_blank" style="color:#6b7280">Xendit</a></div>
+
+  <script>
+    let orderData=null;const orderId=window.location.pathname.split('/').pop();
+    async function init(){
+      try{const r=await fetch(`/api/order/${orderId}`);const d=await r.json();if(!d.success){showError('Pesanan tidak ditemukan');return}orderData=d.order;
+      document.getElementById('info-invoice').textContent=orderData.invoiceNumber;document.getElementById('info-customer').textContent=orderData.customer.name;document.getElementById('info-amount').textContent=`Rp ${orderData.totalAmount.toLocaleString('id-ID')}`;document.getElementById('back-link').href=`/payment/${orderId}`;
+      if(orderData.paymentResult){const pr=orderData.paymentResult;const h=pr.handler;let ml=pr.methodName;let s2='';
+        if(h==='va'){ml+=' VA';document.getElementById('sim-subtitle').textContent='Masukkan nomor Virtual Account untuk simulasi';s2=`<label class="form-label">Nomor Virtual Account</label><input type="text" class="form-input" id="input-va" value="${pr.vaNumber||''}" autocomplete="off"/><div class="form-hint">Terisi otomatis. Pastikan benar.</div><label class="form-label">Jumlah Pembayaran (Rp)</label><input type="number" class="form-input" id="input-amount" value="${pr.amount||orderData.totalAmount}"/><div class="form-hint">Harus sesuai total pesanan.</div>`}
+        else if(h==='qris'){document.getElementById('sim-subtitle').textContent='Simulasikan pembayaran QRIS';s2=`<div style="text-align:center;margin-bottom:1rem"><div style="font-size:2.5rem;margin-bottom:0.3rem">&#x1F4F1;</div>${pr.qrImage?`<img src="${pr.qrImage}" style="width:180px;border-radius:8px"/>`:`<div style="background:#f9f9f9;padding:0.8rem;border-radius:8px;font-size:0.78rem;font-weight:600;word-break:break-all;max-width:240px;display:inline-block;color:#6b7280">${pr.qrContent||'QR String'}</div>`}<div style="font-size:0.78rem;color:#9ca3af;margin-top:0.3rem">QRIS</div></div><label class="form-label">Jumlah Pembayaran (Rp)</label><input type="number" class="form-input" id="input-amount" value="${pr.amount||orderData.totalAmount}"/><div class="form-hint">Harus sesuai total pesanan.</div>`}
+        else if(h==='redirect'){ml+=' E-Wallet';document.getElementById('sim-subtitle').textContent='Simulasikan pembayaran E-Wallet';const qr=pr.redirectUrl?`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(pr.redirectUrl)}`:'';s2=`<div style="text-align:center;margin-bottom:1rem"><div style="font-size:2.5rem;margin-bottom:0.3rem">&#x1F4F2;</div><div style="font-size:0.82rem;color:#6b7280;margin-bottom:0.4rem">${pr.methodName}</div>${qr?`<img id="ewallet-qr-preview" src="${qr}" style="width:180px;border-radius:8px"/>`:''}<div style="background:#f9f9f9;padding:0.4rem;border-radius:6px;font-size:0.7rem;color:#9ca3af;word-break:break-all;margin-top:0.3rem">${pr.redirectUrl||'-'}</div></div><label class="form-label">Foto QR / Link Gambar (opsional)</label><input type="text" class="form-input" id="input-qr-url" placeholder="Paste URL gambar QR..."/><div class="form-hint">Kosongkan jika ingin pakai QR dari Xendit.</div><label class="form-label">Jumlah Pembayaran (Rp)</label><input type="number" class="form-input" id="input-amount" value="${pr.amount||orderData.totalAmount}"/><div class="form-hint">Harus sesuai total pesanan.</div>`}
+        document.getElementById('info-method').textContent=ml;document.getElementById('step2').innerHTML=s2+`<div class="error-box" id="error-msg"></div><button class="btn-green" id="btn-simulate" onclick="handleSimulate()">Bayar Sekarang</button>`}
+      }catch(e){showError('Gagal memuat pesanan')}}
+    function goStep2(){document.getElementById('step1').classList.remove('active');document.getElementById('step2').classList.add('active');document.getElementById('dot1').classList.remove('active');document.getElementById('dot1').classList.add('done');document.getElementById('dot2').classList.add('active');const qi=document.getElementById('input-qr-url');if(qi)qi.addEventListener('input',()=>{const p=document.getElementById('ewallet-qr-preview');if(p&&qi.value.trim())p.src=qi.value.trim()})}
+    function showError(m){const e=document.getElementById('error-msg');if(e){e.textContent=m;e.style.display='block'}}
+    async function handleSimulate(){
+      const vi=document.getElementById('input-va');const ai=document.getElementById('input-amount');const h=orderData?.paymentResult?.handler||'va';const va=vi?vi.value.trim():'';const amt=ai?ai.value:0;const err=document.getElementById('error-msg');const btn=document.getElementById('btn-simulate');if(err)err.style.display='none';
+      if(h==='va'){if(!va){showError('Masukkan nomor VA');return}if(orderData.paymentResult?.vaNumber&&va!==orderData.paymentResult.vaNumber){showError('Nomor VA tidak cocok! Benar: '+orderData.paymentResult.vaNumber);return}}
+      if(!amt||Number(amt)<=0){showError('Masukkan jumlah pembayaran');return}
+      const prId=orderData.paymentResult?.externalId;if(!prId){showError('Payment request ID tidak ditemukan');return}
+      btn.disabled=true;btn.textContent='Memproses...';document.getElementById('step2').classList.remove('active');document.getElementById('step3').classList.add('active');document.getElementById('dot2').classList.remove('active');document.getElementById('dot2').classList.add('done');document.getElementById('dot3').classList.add('active');
+      try{
+        if(h==='va'){document.getElementById('loading-text').textContent='Mengirim ke Xendit...';const sr=await fetch(`/api/simulate-payment?id=${prId}&amount=${amt}`);const sd=await sr.json();if(sd.error)throw new Error(sd.message);document.getElementById('loading-text').textContent='Mengirim webhook...';await new Promise(r=>setTimeout(r,1500));document.getElementById('loading-text').textContent='Memperbarui status...';const wr=await fetch(`/api/simulate-webhook?id=${prId}&status=COMPLETED`);const wd=await wr.json();if(wd.error)throw new Error(wd.message)}
+        else if(h==='redirect'){const ru=orderData.paymentResult?.redirectUrl;if(!ru)throw new Error('Link pembayaran tidak ditemukan');window.open(ru,'_blank');document.getElementById('loading-text').textContent='Membuka halaman pembayaran... Tunggu hingga selesai.';return}
+        else{document.getElementById('loading-text').textContent='Simulasi QRIS...';await new Promise(r=>setTimeout(r,1000));document.getElementById('loading-text').textContent='Memperbarui status...';const wr=await fetch(`/api/simulate-webhook?id=${prId}&status=COMPLETED`);const wd=await wr.json();if(wd.error)throw new Error(wd.message)}
+        document.getElementById('dot3').classList.remove('active');document.getElementById('dot3').classList.add('done');document.getElementById('step3').classList.remove('active');
+        const ml=h==='qris'?'QRIS':h==='redirect'?'E-Wallet':'VA '+(va||'');document.getElementById('result-box').innerHTML=`<div class="result-ok"><div class="icon">&#x2705;</div><h3>Pembayaran Berhasil!</h3><p>${ml} telah berhasil dibayar.</p><p style="color:#9ca3af;font-size:0.75rem;margin-top:0.4rem">Mengalihkan dalam 3 detik...</p><div class="detail"><div class="detail-row"><span>Invoice</span><span>${orderData.invoiceNumber}</span></div><div class="detail-row"><span>Metode</span><span>${ml}</span></div><div class="detail-row"><span>Jumlah</span><span>Rp ${Number(amt).toLocaleString('id-ID')}</span></div><div class="detail-row"><span>Status</span><span style="color:#16a34a">COMPLETED</span></div></div></div>`;document.getElementById('result-box').classList.add('show');setTimeout(()=>{window.location.href='/'},3000)
+      }catch(e){document.getElementById('step3').classList.remove('active');document.getElementById('step2').classList.add('active');document.getElementById('result-box').innerHTML=`<div class="result-fail"><h3>Gagal</h3><p>${e.message}</p></div>`;document.getElementById('result-box').classList.add('show');btn.disabled=false;btn.textContent='Bayar Sekarang'}
+    }
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran - WarungKita</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{font-family:'DM Sans',sans-serif;background:#1d1d1f;color:#fff;width:100vw;height:100vh;overflow:hidden}
+    body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;transition:background 1s ease,opacity 1s ease}
+    body.blackout{background:#000;opacity:0}
+    .wrap{width:100%;max-width:600px;text-align:center;transition:opacity 1s ease}
+    .store{font-size:2.5rem;font-weight:700;margin-bottom:0.3rem}
+    .store-sub{font-size:1.1rem;color:#9ca3af;margin-bottom:2rem}
+    .method-name{font-size:1.1rem;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem}
+    .amount{font-size:4rem;font-weight:700;margin-bottom:2rem;letter-spacing:-1px}
+    .qr-wrap{margin:0 auto 2rem}
+    .qr-wrap img{width:350px;height:350px;border-radius:16px;background:#fff;padding:14px}
+    .va-box{background:#2a2a2d;border:1px solid #3a3a3d;border-radius:16px;padding:1.8rem 2rem;margin:0 auto 2rem;max-width:500px}
+    .va-label{font-size:1rem;color:#6b7280;margin-bottom:0.5rem}
+    .va-number{font-size:2.8rem;font-weight:700;letter-spacing:5px;word-break:break-all;line-height:1.2}
+    .instructions{background:#2a2a2d;border:1px solid #3a3a3d;border-radius:12px;padding:1.4rem 1.6rem;text-align:left;margin:0 auto 2rem;max-width:500px}
+    .instructions h5{font-size:0.85rem;color:#6b7280;text-transform:uppercase;margin-bottom:0.5rem;letter-spacing:0.04em}
+    .instructions ol{padding-left:1.4rem;font-size:1.1rem;color:#d1d5db;line-height:2}
+    .status{display:inline-flex;align-items:center;gap:0.5rem;padding:0.8rem 1.6rem;border-radius:24px;font-size:1.2rem;font-weight:600}
+    .status.pending{background:#422006;border:1px solid #92400e;color:#fbbf24}
+    .status.completed{background:#052e16;border:1px solid #166534;color:#4ade80}
+    .status.failed{background:#450a0a;border:1px solid #991b1b;color:#f87171}
+    .pulse-dot{width:12px;height:12px;border-radius:50%;background:currentColor;animation:pulse 1.5s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+    .ewallet-link{display:inline-block;margin-top:1rem;padding:0.8rem 1.6rem;background:#fff;color:#1d1d1f;border-radius:10px;font-size:1.1rem;font-weight:600;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <div class="store">WarungKita</div>
+    <div class="store-sub">Point of Sale</div>
+    <div class="method-name" id="popup-method"></div>
+    <div class="amount" id="popup-amount">Rp 0</div>
+    <div id="popup-content"></div>
+    <div id="popup-status-wrap">
+      <div class="status pending" id="popup-status"><span class="pulse-dot"></span> Menunggu pembayaran...</div>
+    </div>
+  </div>
+  <script>
+    const orderId=window.location.pathname.split('/').pop();
+    let pollInterval=null;
+
+    try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
+
+    async function init(){
+      try{
+        const r=await fetch(`/api/order/${orderId}`);const d=await r.json();
+        if(!d.success){document.getElementById('popup-content').innerHTML='<div style="color:#f87171;font-size:1.2rem">Pesanan tidak ditemukan</div>';return}
+        const o=d.order;
+        if(!o.paymentResult){setTimeout(init,1000);return}
+        render(o);
+      }catch(e){setTimeout(init,2000)}
+    }
+
+    function render(o){
+      const pr=o.paymentResult;const amt=`Rp ${o.totalAmount.toLocaleString('id-ID')}`;
+      document.getElementById('popup-method').textContent=pr.methodName+(pr.handler==='va'?' Virtual Account':pr.handler==='redirect'?' E-Wallet':'');
+      document.getElementById('popup-amount').textContent=amt;
+      const c=document.getElementById('popup-content');
+
+      if(pr.handler==='va'){
+        c.innerHTML=`<div class="va-box"><div class="va-label">Nomor Virtual Account</div><div class="va-number" id="popup-va">${pr.vaNumber}</div></div>
+          ${pr.howToPay?`<div class="instructions"><h5>Cara Pembayaran</h5><ol>${pr.howToPay.map(h=>`<li>${h.title}</li>`).join('')}</ol></div>`:''}`;
+      }
+      else if(pr.handler==='qris'){
+        const qr=pr.qrContent?`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(pr.qrContent)}`:'';
+        c.innerHTML=qr?`<div class="qr-wrap"><img src="${qr}" alt="QR"/></div>`:'<div style="color:#9ca3af;font-size:1.2rem">QR tidak tersedia</div>';
+      }
+      else if(pr.handler==='redirect'){
+        const qr=`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(pr.redirectUrl||'')}`;
+        c.innerHTML=`<div class="qr-wrap"><img src="${qr}" alt="QR"/></div>
+          <a href="${pr.redirectUrl||'#'}" target="_blank" class="ewallet-link">Buka Halaman Pembayaran</a>`;
+      }
+
+      if(o.paymentStatus==='COMPLETED'){
+        updateStatus('completed','Pembayaran Berhasil!');
+      }else if(o.paymentStatus==='FAILED'){
+        updateStatus('failed','Pembayaran Gagal');
+      }else{
+        startPolling();
+      }
+    }
+
+    function updateStatus(s,text){
+      const el=document.getElementById('popup-status');
+      el.className='status '+s;
+      if(s==='completed')el.innerHTML='&#x2714; '+text;
+      else if(s==='failed')el.innerHTML='&#x2716; '+text;
+      else el.innerHTML='<span class="pulse-dot"></span> '+text;
+      if(s==='completed'||s==='failed'){
+        setTimeout(()=>{document.body.classList.add('blackout');try{document.exitFullscreen&&document.exitFullscreen()}catch(e){}},3000);
+      }
+    }
+
+    async function pollStatus(){
+      try{
+        const r=await fetch(`/api/order/${orderId}/status`);const d=await r.json();
+        if(d.success&&d.paymentStatus){
+          if(d.paymentStatus==='COMPLETED'){updateStatus('completed','Pembayaran Berhasil!');clearInterval(pollInterval)}
+          else if(d.paymentStatus==='FAILED'){updateStatus('failed','Pembayaran Gagal');clearInterval(pollInterval)}
+        }
+      }catch(e){}
+    }
+    function startPolling(){pollStatus();pollInterval=setInterval(pollStatus,3000)}
+
+    init();
+  </script>
+</body>
+</html>

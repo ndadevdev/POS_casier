@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WarungKita - Point of Sale</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:#f4f5f7;color:#1d1d1f;min-height:100vh}
+    nav{background:#fff;border-bottom:1px solid #e5e5e5;position:sticky;top:0;z-index:100}
+    .nav-inner{max-width:1440px;margin:0 auto;padding:0 2rem;height:56px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:0.6rem;text-decoration:none;color:#1d1d1f;font-weight:700;font-size:1.05rem}
+    .brand-mark{width:32px;height:32px;background:#1d1d1f;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.8rem;font-weight:700}
+    .nav-right{display:flex;align-items:center;gap:1rem}
+    .nav-tabs{display:flex;gap:2px;background:#f0f0f0;border-radius:8px;padding:3px}
+    .nav-tab{padding:0.35rem 0.9rem;border-radius:6px;font-size:0.8rem;font-weight:600;text-decoration:none;color:#6b7280;transition:all 0.15s}
+    .nav-tab.active{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+    .nav-tab:hover:not(.active){color:#1d1d1f}
+    .sandbox-tag{display:flex;align-items:center;gap:0.35rem;padding:0.3rem 0.7rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:20px;font-size:0.72rem;font-weight:500;color:#16a34a}
+    .sandbox-dot{width:6px;height:6px;border-radius:50%;background:#22c55e}
+    .shell{max-width:1440px;margin:0 auto;padding:1.5rem 2rem;display:grid;grid-template-columns:1fr 380px;gap:1.5rem;align-items:start}
+    .search-bar{position:relative;margin-bottom:0.8rem}
+    .search-bar svg{position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);color:#9ca3af}
+    .search-bar input{width:100%;padding:0.7rem 0.9rem 0.7rem 2.6rem;background:#fff;border:1px solid #e5e7eb;border-radius:10px;font-size:0.88rem;font-family:inherit;color:#1d1d1f;outline:none}
+    .search-bar input::placeholder{color:#9ca3af}
+    .search-bar input:focus{border-color:#1d1d1f}
+    .cats{display:flex;gap:0.35rem;margin-bottom:1rem;flex-wrap:wrap}
+    .cat{padding:0.35rem 0.75rem;border-radius:20px;font-size:0.75rem;font-weight:600;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;transition:all 0.15s}
+    .cat.active{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+    .cat:hover:not(.active){border-color:#1d1d1f;color:#1d1d1f}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0.7rem}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;cursor:pointer;transition:all 0.15s;position:relative}
+    .card:hover{border-color:#1d1d1f;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+    .card.in-cart{border-color:#1d1d1f}
+    .card-img{width:100%;height:130px;object-fit:cover;background:#f0f0f0;display:block}
+    .card-body{padding:0.75rem}
+    .card-cat{font-size:0.65rem;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.2rem}
+    .card-name{font-size:0.82rem;font-weight:600;color:#1d1d1f;line-height:1.3;margin-bottom:0.3rem}
+    .card-price{font-size:0.9rem;font-weight:700;color:#1d1d1f}
+    .card-price::before{content:'Rp ';font-weight:500;font-size:0.78rem;color:#6b7280}
+    .card-stock{font-size:0.65rem;font-weight:600;margin-top:0.2rem}
+    .card-stock.ok{color:#16a34a}.card-stock.low{color:#d97706}.card-stock.out{color:#dc2626}
+    .card-badge{position:absolute;top:8px;right:8px;background:#1d1d1f;color:#fff;font-size:0.68rem;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 5px}
+    .card.in-cart .card-badge{display:flex}
+    .cart{background:#fff;border:1px solid #e5e7eb;border-radius:12px;position:sticky;top:72px}
+    .cart-head{padding:1rem 1.2rem;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between}
+    .cart-head h3{font-size:0.9rem;font-weight:700;display:flex;align-items:center;gap:0.5rem}
+    .cart-badge{background:#1d1d1f;color:#fff;font-size:0.68rem;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 5px}
+    .cart-body{padding:0.5rem 1.2rem;max-height:280px;overflow-y:auto}
+    .cart-body::-webkit-scrollbar{width:3px}
+    .cart-body::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px}
+    .cart-empty{text-align:center;padding:2.2rem 0;color:#9ca3af;font-size:0.85rem}
+    .cart-row{display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0;border-bottom:1px solid #f5f5f5}
+    .cart-row:last-child{border-bottom:none}
+    .cart-row-thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;background:#f0f0f0;flex-shrink:0}
+    .cart-row-info{flex:1;min-width:0}
+    .cart-row-name{font-size:0.8rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cart-row-ctrl{display:flex;align-items:center;gap:0.4rem;margin-top:0.15rem}
+    .qty{width:20px;height:20px;border-radius:5px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;font-size:0.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .qty:hover{border-color:#1d1d1f;color:#1d1d1f}
+    .qty-n{font-size:0.75rem;font-weight:600;min-width:14px;text-align:center}
+    .cart-row-price{font-size:0.8rem;font-weight:600;white-space:nowrap}
+    .cart-foot{border-top:1px solid #f0f0f0;padding:0.8rem 1.2rem;background:#fafafa;border-radius:0 0 12px 12px}
+    .cart-summary-row{display:flex;justify-content:space-between;font-size:0.82rem;padding:0.1rem 0;color:#6b7280}
+    .cart-summary-row.total{font-size:0.95rem;font-weight:700;color:#1d1d1f;border-top:1px solid #e5e7eb;padding-top:0.5rem;margin-top:0.25rem}
+    .form-area{padding:1rem 1.2rem;border-top:1px solid #f0f0f0}
+    .form-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem}
+    .form-label{font-size:0.72rem;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:0.04em}
+    .toggle{display:flex;align-items:center;gap:0.5rem;cursor:pointer}
+    .toggle input{display:none}
+    .toggle-track{width:34px;height:18px;background:#d1d5db;border-radius:9px;position:relative;transition:background 0.2s}
+    .toggle-track::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px;transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.15)}
+    .toggle input:checked+.toggle-track{background:#16a34a}
+    .toggle input:checked+.toggle-track::after{transform:translateX(16px)}
+    .toggle-text{font-size:0.7rem;font-weight:600;color:#6b7280}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin-bottom:0.4rem}
+    .form-row.full{grid-template-columns:1fr}
+    .form-input{width:100%;padding:0.55rem 0.75rem;background:#f9f9f9;border:1px solid #e5e7eb;border-radius:8px;font-size:0.82rem;font-family:inherit;color:#1d1d1f;outline:none}
+    .form-input::placeholder{color:#bbb}
+    .form-input:focus{border-color:#1d1d1f;background:#fff}
+    .btn-sm{padding:0.3rem 0.6rem;border-radius:6px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;font-size:0.7rem;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+    .btn-sm:hover{border-color:#1d1d1f;color:#1d1d1f}
+    .error-box{display:none;margin:0 1.2rem 0.6rem;padding:0.5rem 0.7rem;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:8px;font-size:0.78rem}
+    .btn-pay{display:block;width:calc(100% - 2.4rem);margin:0 1.2rem 1.2rem;padding:0.75rem;background:#1d1d1f;color:#fff;border:none;border-radius:10px;font-size:0.88rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.15s}
+    .btn-pay:hover{background:#333}
+    .btn-pay:disabled{opacity:0.35;cursor:not-allowed}
+    .foot{text-align:center;padding:2rem;color:#bbb;font-size:0.72rem}
+    @media(max-width:900px){.shell{grid-template-columns:1fr;padding:1rem}.cart{position:static}.grid{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+  <nav><div class="nav-inner">
+    <a href="/" class="brand"><span class="brand-mark">W</span> WarungKita</a>
+    <div class="nav-right">
+      <div class="nav-tabs"><a href="/" class="nav-tab active">POS</a><a href="/dashboard" class="nav-tab">Dashboard</a></div>
+      <a href="/printer" target="_blank" style="padding:0.3rem 0.6rem;border-radius:6px;font-size:0.72rem;font-weight:600;text-decoration:none;color:#7c3aed;border:1px solid #ddd6fe;background:#f5f3ff">&#x1F5A8; Printer</a>
+      <div class="sandbox-tag"><span class="sandbox-dot"></span> Sandbox</div>
+    </div>
+  </div></nav>
+  <div class="shell">
+    <div>
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search" placeholder="Cari produk..." oninput="renderProducts()">
+      </div>
+      <div class="cats" id="cats"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="cart">
+      <div class="cart-head"><h3>Keranjang <span class="cart-badge" id="cart-count"></span></h3></div>
+      <div class="cart-body" id="cart-body">
+        <div class="cart-empty">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Belum ada produk
+        </div>
+      </div>
+      <div class="cart-foot" id="cart-foot" style="display:none">
+        <div class="cart-summary-row"><span>Subtotal</span><span id="subtotal">Rp 0</span></div>
+        <div class="cart-summary-row total"><span>Total</span><span id="total">Rp 0</span></div>
+      </div>
+      <div class="form-area" id="form-area" style="display:none">
+        <div class="form-head"><span class="form-label">Data Pembeli</span><label class="toggle"><input type="checkbox" id="kasir-toggle" onchange="toggleKasir()"><span class="toggle-track"></span><span class="toggle-text" id="kasir-label">Mode Kasir</span></label></div>
+        <div class="form-row full"><input type="text" class="form-input" id="cust-name" placeholder="Nama lengkap *"></div>
+        <div class="form-row"><input type="email" class="form-input" id="cust-email" placeholder="Email *"><input type="tel" class="form-input" id="cust-phone" placeholder="No. HP (opsional)"></div>
+      </div>
+      <div class="error-box" id="error-msg"></div>
+      <button class="btn-pay" id="btn-pay" onclick="handlePay()" disabled>Bayar Sekarang</button>
+    </div>
+  </div>
+  <div class="foot">Point of Sale &middot; Integrasi <a href="https://xendit.co" target="_blank" style="color:#6b7280">Xendit</a></div>
+  <script>
+    let products=[],cart={},categories=[],activeCat='Semua';
+    async function init(){const r=await fetch('/api/products');products=await r.json();loadCategories();renderProducts();loadKasirMode()}
+    async function loadCategories(){const r=await fetch('/api/categories');categories=await r.json();renderCats()}
+    function renderCats(){document.getElementById('cats').innerHTML='<button class="cat active" onclick="pickCat(\'Semua\',this)">Semua</button>'+categories.map(c=>`<button class="cat" onclick="pickCat('${c}',this)">${c}</button>`).join('')}
+    function pickCat(c,el){activeCat=c;document.querySelectorAll('.cat').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderProducts()}
+    function renderProducts(){
+      const q=(document.getElementById('search')?.value||'').toLowerCase();
+      const f=products.filter(p=>{const matchSearch=p.name.toLowerCase().includes(q);const matchCat=activeCat==='Semua'||p.category===activeCat;return matchSearch&&matchCat});
+      document.getElementById('grid').innerHTML=f.map(p=>{const qty=cart[p.id]||0;const stock=p.stock||0;const sc=stock<=0?'out':stock<5?'low':'ok';return`<div class="card ${qty>0?'in-cart':''}" onclick="addToCart('${p.id}')"><span class="card-badge">${qty}</span>${p.image?`<img class="card-img" src="${p.image}" alt="${p.name}" onerror="this.style.display='none'"/>`:`<div class="card-img" style="display:flex;align-items:center;justify-content:center;font-size:2rem">&#x1F4E6;</div>`}<div class="card-body"><div class="card-cat">${p.category}</div><div class="card-name">${p.name}</div><div class="card-price">${p.price.toLocaleString('id-ID')}</div><div class="card-stock ${sc}">${stock<=0?'Stok habis':stock<5?`Sisa ${stock}`:`Stok: ${stock}`}</div></div></div>`}).join('')}
+    function addToCart(id){const p=products.find(x=>x.id===id);const stock=p?.stock||0;const qty=cart[id]||0;if(qty>=stock){alert('Stok tidak cukup!')}else{cart[id]=qty+1;updateCart()}}
+    function removeFromCart(id){if(cart[id]>1)cart[id]--;else delete cart[id];updateCart()}
+    function updateCart(){
+      const body=document.getElementById('cart-body');const foot=document.getElementById('cart-foot');const form=document.getElementById('form-area');const badge=document.getElementById('cart-count');const btn=document.getElementById('btn-pay');const e=Object.entries(cart);
+      if(!e.length){body.innerHTML='<div class="cart-empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>Belum ada produk</div>';foot.style.display='none';form.style.display='none';badge.style.display='none';btn.disabled=true;renderProducts();return}
+      badge.style.display='inline-flex';badge.textContent=e.reduce((s,[,q])=>s+q,0);
+      let sub=0;body.innerHTML=e.map(([id,qty])=>{const p=products.find(x=>x.id===id);const line=p.price*qty;sub+=line;return`<div class="cart-row">${p.image?`<img class="cart-row-thumb" src="${p.image}" alt=""/>`:`<div class="cart-row-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1rem">&#x1F4E6;</div>`}<div class="cart-row-info"><div class="cart-row-name">${p.name}</div><div class="cart-row-ctrl"><button class="qty" onclick="event.stopPropagation();removeFromCart('${id}')">-</button><span class="qty-n">${qty}</span><button class="qty" onclick="event.stopPropagation();addToCart('${id}')">+</button></div></div><span class="cart-row-price">Rp ${line.toLocaleString('id-ID')}</span></div>`}).join('');
+      document.getElementById('subtotal').textContent=`Rp ${sub.toLocaleString('id-ID')}`;document.getElementById('total').textContent=`Rp ${sub.toLocaleString('id-ID')}`;foot.style.display='block';form.style.display='block';btn.disabled=false;loadKasirMode();renderProducts()}
+    function showError(m){const e=document.getElementById('error-msg');e.textContent=m;e.style.display='block'}
+    function toggleKasir(){
+      const on=document.getElementById('kasir-toggle').checked;
+      localStorage.setItem('kasirMode',on?'1':'0');
+      document.getElementById('kasir-label').textContent=on?'Mode Kasir ON':'Mode Kasir';
+      if(on)fillAsKasir();
+    }
+    function fillAsKasir(){document.getElementById('cust-name').value='Kasir';document.getElementById('cust-email').value='kasir@warungkita.com'}
+    function loadKasirMode(){
+      const on=localStorage.getItem('kasirMode')==='1';
+      document.getElementById('kasir-toggle').checked=on;
+      document.getElementById('kasir-label').textContent=on?'Mode Kasir ON':'Mode Kasir';
+      if(on)fillAsKasir();
+    }
+    async function handlePay(){
+      const name=document.getElementById('cust-name').value.trim();const email=document.getElementById('cust-email').value.trim();const phone=document.getElementById('cust-phone').value.trim();const btn=document.getElementById('btn-pay');document.getElementById('error-msg').style.display='none';
+      if(!name||name.length<3){showError('Nama minimal 3 karakter');return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError('Email tidak valid');return}if(phone&&!/^0[0-9]{9,13}$/.test(phone)){showError('No HP diawali 0, minimal 10 digit');return}
+      btn.disabled=true;btn.textContent='Memproses...';
+      try{const r=await fetch('/api/init-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name,email,phone},cart})});const d=await r.json();if(d.error)throw new Error(d.message);window.location.href=`/payment/${d.orderId}`}catch(e){btn.disabled=false;btn.textContent='Bayar Sekarang';showError(e.message)}}
+    init();
+  </script>
+</body>
+</html>
